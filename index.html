@@ -1,0 +1,277 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  ChevronLeft, 
+  ChevronRight, 
+  BookOpen, 
+  Heart, 
+  MessageCircle, 
+  PhoneOff, 
+  MapPinOff, 
+  Sparkles,
+  X
+} from 'lucide-react';
+
+const App = () => {
+  const [currentPage, setCurrentPage] = useState(0);
+  const [isCoverOpen, setIsCoverOpen] = useState(false);
+  const [touchStart, setTouchStart] = useState(null);
+
+  const colors = {
+    primary: '#774972',
+    secondary: '#DFBBCA',
+    accent: '#A30E2B',
+    bg: '#fcf8f9'
+  };
+
+  const pages = [
+    {
+      title: "The Beginning of Us",
+      type: "story",
+      content: "It all started with 'that person.' Remember? I was lurking in his account that day, a total stranger behind a familiar screen. I sent that first message not knowing I was opening a door to the most chaotic, beautiful friendship of my life.",
+      icon: <MessageCircle className="w-8 h-8" />
+    },
+    {
+      title: "Leaving the Bridge Behind",
+      type: "story",
+      content: "We realized pretty quickly that the bridge we met on wasn't worth crossing anymore. 'That person' wasn't good for me, and he definitely wasn't good for you. So we burned the bridge and built our own island instead. Best decision ever.",
+      icon: <Sparkles className="w-8 h-8" />
+    },
+    {
+      title: "Three Years & Counting",
+      type: "milestone",
+      content: "One thousand days and more. Countless messages. More than three years of ma Rosa and me. It's funny how time flies when you're busy being the most chaotic duo on the internet.",
+      icon: <Heart className="w-8 h-8" />
+    },
+    {
+      title: "The Chaos Theory",
+      type: "vibe",
+      content: "Our vibe? It’s a mess. A beautiful, romantic, hilarious, confusing mess. People look at us and can't tell if we're best friends, soulmates, or just two people who escaped an asylum together. Honestly? We're all of it.",
+      icon: <Sparkles className="w-8 h-8" />
+    },
+    {
+      title: "The Silence (The 90 Days)",
+      type: "story",
+      content: "Three months. That was the longest winter. A misunderstanding that felt like a wall. I still think about how I managed to find my way back to apologize... but I’m so glad I did. Life was way too quiet without 'ma Lady'.",
+      icon: <PhoneOff className="w-8 h-8" />
+    },
+    {
+      title: "The Matching Profiles",
+      type: "humor",
+      content: "Remember the weirdest matching icons? The ones that made everyone certain we were dating? We didn't even care. If we're going to be weird, we're going to be weird together. It's our brand.",
+      icon: <Sparkles className="w-8 h-8" />
+    },
+    {
+      title: "The Unified Front",
+      type: "vibe",
+      content: "The Golden Rule: 'What she hates, I hate.' No questions asked. No trial needed. If Rita is annoyed, Elliot is ready for battle. Our combined hater-energy is actually quite impressive.",
+      icon: <Heart className="w-8 h-8" />
+    },
+    {
+      title: "The Voice on the Line",
+      type: "memory",
+      content: "We used to call each other from time to time. I miss hearing your voice. It's been a while since the last time we let the minutes tick by on a call, but the silence between us now is still filled with everything we haven't said yet.",
+      icon: <MessageCircle className="w-8 h-8" />
+    },
+    {
+      title: "The 'Never Met' Paradox",
+      type: "reflection",
+      content: "How is it possible to know someone's soul so well without ever having shared the same physical space? We are the proof that distance is just a number, even if that number feels way too big sometimes.",
+      icon: <MapPinOff className="w-8 h-8" />
+    },
+    {
+      title: "To ma Lady",
+      type: "letter",
+      content: "You are my favorite person to be chaotic with. You've seen me at my best, my worst, and my weirdest. Thank you for sticking around even when I made it difficult.",
+      icon: <Heart className="w-8 h-8" />
+    },
+    {
+      title: "My Dictionary",
+      type: "list",
+      content: "Ma Rosa. Ma Lady. Rita. The girl who hates what I hate. The one who survived the 3-month silence. My best friend. My wife. My pookie. My 'mixed vibe' partner-in-crime.",
+      icon: <BookOpen className="w-8 h-8" />
+    },
+    {
+      title: "The Future Plan",
+      type: "story",
+      content: "One day, the 'never met' part of our story is going to get a rewrite. We'll finally stand in the same room and probably just laugh about how much shorter or taller we are than we expected.",
+      icon: <Sparkles className="w-8 h-8" />
+    },
+    {
+      title: "A Letter of Intent",
+      type: "vibe",
+      content: "I promise to keep hating the people you hate. I promise to keep matching your energy, no matter how chaotic it gets. And I promise to always find a way to apologize if I'm a dummy.",
+      icon: <Heart className="w-8 h-8" />
+    },
+    {
+      title: "Through the Screen",
+      type: "reflection",
+      content: "People don't get it. They think online isn't 'real.' But three years of you is the most real thing I've ever had. You're not just a notification; you're my home base.",
+      icon: <MessageCircle className="w-8 h-8" />
+    },
+    {
+      title: "The End? No.",
+      type: "story",
+      content: "This isn't a finale. It's just a 3-year recap. We have so many more profiles to match, more people to collectively dislike, and hopefully, a call to hop on very soon.",
+      icon: <Sparkles className="w-8 h-8" />
+    },
+    {
+      title: "Love, Elliot",
+      type: "closing",
+      content: "Happy 3+ years, ma Rosa. Here's to us, our chaos, and our stubbornness. You're stuck with me.\n\nForever yours,\nYour one and only.",
+      icon: <Heart className="w-8 h-8" />
+    }
+  ];
+
+  const nextPage = () => {
+    if (currentPage < pages.length - 1) {
+      setCurrentPage(prev => prev + 1);
+    }
+  };
+
+  const prevPage = () => {
+    if (currentPage > 0) {
+      setCurrentPage(prev => prev - 1);
+    }
+  };
+
+  // Handle Swipe for mobile feel
+  const handleTouchStart = (e) => setTouchStart(e.targetTouches[0].clientX);
+  const handleTouchEnd = (e) => {
+    if (!touchStart) return;
+    const touchEnd = e.changedTouches[0].clientX;
+    const distance = touchStart - touchEnd;
+
+    if (distance > 50) nextPage();
+    if (distance < -50) prevPage();
+    setTouchStart(null);
+  };
+
+  return (
+    <div 
+      className="fixed inset-0 w-full h-full overflow-hidden flex flex-col font-serif select-none"
+      style={{ backgroundColor: colors.bg }}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {!isCoverOpen ? (
+        /* FULL SCREEN COVER */
+        <div 
+          onClick={() => setIsCoverOpen(true)}
+          className="w-full h-full flex flex-col items-center justify-center relative transition-all duration-700 active:scale-95"
+          style={{ backgroundColor: colors.primary }}
+        >
+          {/* Spine effect */}
+          <div className="absolute left-0 top-0 bottom-0 w-4 bg-black/20" />
+          
+          <div className="flex flex-col items-center px-10 text-center animate-in fade-in zoom-in duration-1000">
+            <Heart className="text-white w-16 h-16 mb-8 animate-pulse" fill={colors.accent} />
+            <h1 className="text-white text-5xl font-bold mb-4 tracking-tight">The Chronicles of Us</h1>
+            <p className="text-pink-100 text-xl opacity-80 italic">For ma Rosa</p>
+          </div>
+
+          <div className="mt-24 px-8 py-3 rounded-full border border-white/30 text-white text-sm animate-bounce">
+            Tap to open
+          </div>
+
+          <div className="absolute bottom-12 text-white/40 text-xs tracking-widest uppercase">
+            3+ Years of Chaos
+          </div>
+          
+          {/* Subtle background glow */}
+          <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-white/10 rounded-full blur-3xl" />
+        </div>
+      ) : (
+        /* FULL SCREEN BOOK PAGE */
+        <div className="w-full h-full flex flex-col bg-white relative animate-in slide-in-from-bottom duration-500">
+          
+          {/* Header Area */}
+          <div className="h-16 flex items-center justify-between px-6 border-b border-gray-100">
+             <div className="flex items-center gap-2">
+               <Heart size={16} fill={colors.accent} className="text-[#A30E2B]" />
+               <span className="text-xs font-sans font-bold uppercase tracking-tighter" style={{ color: colors.primary }}>
+                 Ma Rosa & Me
+               </span>
+             </div>
+             <button 
+              onClick={() => setIsCoverOpen(false)} 
+              className="p-2 bg-gray-50 rounded-full active:bg-gray-200 transition-colors"
+             >
+               <X size={20} style={{ color: colors.primary }} />
+             </button>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="h-1 w-full bg-gray-100">
+            <div 
+              className="h-full transition-all duration-300 ease-out" 
+              style={{ 
+                backgroundColor: colors.accent, 
+                width: `${((currentPage + 1) / pages.length) * 100}%` 
+              }} 
+            />
+          </div>
+
+          {/* Content Area */}
+          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center overflow-y-auto">
+            <div className="mb-8 p-6 rounded-full" style={{ backgroundColor: colors.secondary + '33' }}>
+              {React.cloneElement(pages[currentPage].icon, { 
+                className: "w-10 h-10", 
+                style: { color: colors.accent } 
+              })}
+            </div>
+            
+            <h2 className="text-3xl font-bold mb-6 px-4" style={{ color: colors.primary }}>
+              {pages[currentPage].title}
+            </h2>
+            
+            <div className="w-16 h-1 mb-8 rounded-full" style={{ backgroundColor: colors.accent }}></div>
+            
+            <div className="max-w-md">
+              <p className="text-gray-700 leading-relaxed text-xl whitespace-pre-line animate-in fade-in slide-in-from-bottom-2 duration-500">
+                {pages[currentPage].content}
+              </p>
+            </div>
+          </div>
+
+          {/* Footer Controls */}
+          <div className="h-24 px-8 flex items-center justify-between border-t border-gray-50 bg-gray-50/30">
+            <button 
+              onClick={prevPage}
+              disabled={currentPage === 0}
+              className={`p-4 rounded-full transition-all active:scale-90 ${currentPage === 0 ? 'opacity-20' : 'bg-white shadow-sm'}`}
+              style={{ color: colors.primary }}
+            >
+              <ChevronLeft className="w-8 h-8" />
+            </button>
+
+            <div className="text-center">
+              <div className="text-xs font-sans font-bold text-gray-400 uppercase tracking-widest">
+                Page
+              </div>
+              <div className="text-lg font-bold" style={{ color: colors.primary }}>
+                {currentPage + 1} / {pages.length}
+              </div>
+            </div>
+
+            <button 
+              onClick={nextPage}
+              disabled={currentPage === pages.length - 1}
+              className={`p-4 rounded-full transition-all active:scale-90 ${currentPage === pages.length - 1 ? 'opacity-20' : 'bg-white shadow-sm'}`}
+              style={{ color: colors.primary }}
+            >
+              <ChevronRight className="w-8 h-8" />
+            </button>
+          </div>
+          
+          {/* Visual page curl hint */}
+          <div className="absolute top-2 right-2 opacity-5 pointer-events-none">
+            <BookOpen size={100} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;
+
